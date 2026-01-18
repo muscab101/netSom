@@ -1,59 +1,66 @@
-"use client"
-import React, { useEffect, useState } from 'react'
-import axios from 'axios'
-import requests from '@/lib/requests'
+"use client";
 
-const Hero = () => {
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import requests from "@/lib/requests";
+import { Play, Info } from "lucide-react";
+
+// 1. Qeexidda nooca xogta (TypeScript Interface)
+interface HeroProps {
+  onPlay?: (movie: any) => void;
+}
+
+const Hero = ({ onPlay }: HeroProps) => {
   const [movie, setMovie] = useState<any>(null);
 
   useEffect(() => {
-    axios.get(requests.requestTrending).then((response) => {
-      const movies = response.data.results;
-      const randomMovie = movies[Math.floor(Math.random() * movies.length)];
+    const fetchMovie = async () => {
+      const { data } = await axios.get(requests.requestTrending);
+      const randomMovie = data.results[Math.floor(Math.random() * data.results.length)];
       setMovie(randomMovie);
-    });
+    };
+    fetchMovie();
   }, []);
 
-  if (!movie) return <div className="h-screen bg-[#141414]" />;
+  if (!movie) return <div className="h-[80vh] bg-black" />;
 
   return (
-    <div className="w-full h-screen text-white relative">
-      <div className="w-full h-full">
-        {/* Gradients: Bidix (Madow) iyo Hoose (Si uu u milmo) */}
-        <div className="absolute w-full h-full bg-gradient-to-r from-[#141414] via-transparent to-transparent z-10"></div>
-        <div className="absolute w-full h-full bg-gradient-to-t from-[#141414] via-[#141414]/10 to-transparent z-10"></div>
-        
+    <div className="relative h-[80vh] w-full">
+      {/* Background Image */}
+      <div className="absolute inset-0">
         <img
+          src={`https://image.tmdb.org/t/p/original/${movie?.backdrop_path}`}
+          alt={movie?.title}
           className="w-full h-full object-cover"
-          src={`https://image.tmdb.org/t/p/original${movie?.backdrop_path}`}
-          alt={movie?.title || movie?.name}
         />
+        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-transparent" />
+      </div>
 
-        <div className="absolute w-full top-[35%] left-[5%] p-4 md:p-8 z-20">
-          <h1 className="text-4xl md:text-7xl font-bold max-w-[800px] drop-shadow-xl">
-            {movie?.title || movie?.name || movie?.original_name}
-          </h1>
-          
-          <p className="text-gray-300 text-sm mt-4 font-semibold italic">
-            Released: {movie?.release_date || movie?.first_air_date}
-          </p>
-          
-          <p className="w-full md:max-w-[70%] lg:max-w-[50%] xl:max-w-[35%] text-gray-100 mt-4 text-lg line-clamp-3">
-            {movie?.overview}
-          </p>
+      {/* Content */}
+      <div className="relative z-10 flex flex-col justify-center h-full px-4 md:px-12 space-y-4 max-w-2xl">
+        <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight">
+          {movie?.title || movie?.name || movie?.original_name}
+        </h1>
+        <p className="text-gray-300 text-sm md:text-lg line-clamp-3">
+          {movie?.overview}
+        </p>
 
-          <div className="flex items-center gap-4 mt-6">
-            <button className="bg-white text-black py-2.5 px-10 rounded-md hover:bg-gray-200 transition-all font-bold text-lg">
-              Play
-            </button>
-            <button className="bg-gray-500/50 text-white py-2.5 px-10 rounded-md hover:bg-gray-500/70 transition-all font-bold text-lg backdrop-blur-md border border-gray-400/30">
-              Watch Later
-            </button>
-          </div>
+        <div className="flex items-center gap-3">
+          {/* Halkan waa meesha uu onPlay ka shaqaynayo */}
+          <button 
+            onClick={() => onPlay && onPlay(movie)}
+            className="flex items-center gap-2 bg-white text-black px-6 py-2 md:px-8 md:py-3 rounded hover:bg-white/80 transition font-bold"
+          >
+            <Play className="fill-black" size={24} /> Play
+          </button>
+          <button className="flex items-center gap-2 bg-gray-500/50 text-white px-6 py-2 md:px-8 md:py-3 rounded hover:bg-gray-500/40 transition font-bold">
+            <Info size={24} /> More Info
+          </button>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Hero
+export default Hero;
